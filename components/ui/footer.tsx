@@ -105,26 +105,13 @@ const socialLinks = [
 ];
 
 export function Footer() {
-  const [isVisible, setIsVisible] = React.useState(false);
-
-  React.useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + window.innerHeight;
-      const pageHeight = document.documentElement.scrollHeight;
-      setIsVisible(scrollPosition > pageHeight - 200);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Check initial position
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
-    <motion.footer
-      className="bg-black/50 backdrop-blur-lg border-t bg-gray-900 border-white/10 pt-12 pb-8 px-6"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : 20 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+    <footer
+      className="relative z-10 border-t pt-12 pb-8 px-6"
+      style={{
+        backgroundColor: "#05020A",
+        borderColor: "#1E1630",
+      }}
     >
       <div className="container mx-auto max-w-7xl">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
@@ -195,15 +182,15 @@ export function Footer() {
             <Link href="/" className="flex items-center space-x-2">
               <Image
                 src={orchaicon}
-                alt="Orcha Logo"
+                alt="Orcha Solutions Inc. Logo"
                 width={32}
                 height={32}
                 className="w-8 h-8"
               />
-              <span className="text-xl font-bold text-white">Orcha</span>
+              <span className="text-xl font-bold text-white">Orcha Solutions Inc.</span>
             </Link>
             <p className="text-sm text-gray-400">
-              © {new Date().getFullYear()} Orcha. All rights reserved.
+              © {new Date().getFullYear()} Orcha Solutions Inc. All rights reserved.
             </p>
           </div>
 
@@ -223,6 +210,6 @@ export function Footer() {
           </div>
         </div>
       </div>
-    </motion.footer>
+    </footer>
   );
 } 

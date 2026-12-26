@@ -1,0 +1,7 @@
+[
+  { "title": "Overview", "href": "#overview" },
+  { "title": "How It Works", "href": "#how-it-works" },
+  { "title": "Saved Dashboards", "href": "#saved-dashboards" },
+  { "title": "What-If Lab", "href": "#what-if" },
+  { "title": "Zero-LLM Refresh", "href": "#refresh" }
+]

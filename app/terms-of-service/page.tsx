@@ -2,25 +2,24 @@ import React from "react";
 
 const TermsOfService = () => {
   return (
-    <main className="relative min-h-screen bg-gradient-to-b from-[#0E1016] via-[#111827] to-[#0B0D12] text-gray-200">
+    <main className="relative min-h-screen bg-[#05020A] text-[#F5F3FF]">
       {/* Background Glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-purple-600/20 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 -right-40 w-[500px] h-[500px] bg-indigo-600/20 rounded-full blur-3xl" />
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[680px] h-[360px] bg-[#7C3AED]/15 rounded-full blur-3xl" />
       </div>
 
-      <section className="relative z-10 max-w-4xl mx-auto px-6 pt-32 pb-24">
+      <section className="relative z-10 max-w-4xl mx-auto px-6 pt-28 pb-24">
 
-        <header className="mb-12">
-          <h1 className="text-5xl font-extrabold tracking-tight text-white mb-3">
+        <header className="mb-10">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-3">
             Terms of Service
           </h1>
-          <p className="text-sm text-gray-400">
-            Effective Date: <span className="text-gray-300">August 22, 2025</span>
+          <p className="text-sm text-[#A199B8]">
+            Effective Date: <span className="text-[#F5F3FF]">August 22, 2025</span>
           </p>
         </header>
 
-        <div className="relative rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-2xl p-8 md:p-12 space-y-10">
+        <div className="relative rounded-[10px] border border-[#2E1F4D] bg-[#0E0918] p-8 md:p-12 space-y-10">
 
           <p className="text-gray-300 leading-relaxed">
             These Terms of Service (“<strong className="text-white">Terms</strong>”) govern your use of{" "}

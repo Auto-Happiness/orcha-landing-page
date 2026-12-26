@@ -1,0 +1,10 @@
+[
+  { "title": "Overview", "href": "#overview" },
+  { "title": "Installation", "href": "#installation" },
+  { "title": "React & Next.js", "href": "#react" },
+  { "title": "Vue, Angular & HTML", "href": "#web-component" },
+  { "title": "Core TS Client", "href": "#client" },
+  { "title": "Props & Attributes", "href": "#props" },
+  { "title": "Local Examples", "href": "#examples" },
+  { "title": "Exports Reference", "href": "#reference" }
+]

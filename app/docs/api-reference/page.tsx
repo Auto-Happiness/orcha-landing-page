@@ -25,22 +25,31 @@ import Link from "next/link";
 
 const apiEndpoints = [
   {
+    icon: Code2,
+    title: "Text-to-SQL JSON API",
+    href: "/docs/api-reference/query",
+    method: "POST",
+    path: "/api/v1/query",
+    description: "Primary REST endpoint for apps and SDKs. Returns M-Schema grounded SQL, read-only query results, summary, and latency timings in one JSON response.",
+    color: "from-teal-500 to-cyan-600",
+  },
+  {
+    icon: Boxes,
+    title: "T2D Generate API",
+    href: "/docs/api-reference/t2d",
+    method: "POST",
+    path: "/api/t2d/generate",
+    description: "Generate full KPI + chart + table dashboards from a single prompt, or re-run a saved plan with zero LLM tokens.",
+    color: "from-purple-500 to-violet-600",
+  },
+  {
     icon: MessageSquare,
-    title: "Chat & Query API",
+    title: "Chat Stream API",
     href: "/docs/api-reference/chat",
     method: "POST",
     path: "/api/chat",
     description: "Execute natural language queries, stream agent reasoning steps, and retrieve structured table results across connected databases.",
-    color: "from-teal-500 to-emerald-600",
-  },
-  {
-    icon: Boxes,
-    title: "MCP Protocol Endpoint",
-    href: "/docs/api-reference/mcp",
-    method: "POST",
-    path: "/api/mcp",
-    description: "JSON-RPC 2.0 interface implementing Model Context Protocol methods (listTools, callTool) for Claude Desktop, Cursor, and Windsurf.",
-    color: "from-blue-500 to-cyan-600",
+    color: "from-emerald-500 to-teal-600",
   },
   {
     icon: Database,
@@ -48,8 +57,8 @@ const apiEndpoints = [
     href: "/docs/api-reference/test-connection",
     method: "POST",
     path: "/api/test-connection",
-    description: "Validate database credentials, measure TCP roundtrip latency, and verify permissions for PostgreSQL, MySQL, SQLite, MSSQL, and Oracle.",
-    color: "from-purple-500 to-indigo-600",
+    description: "Validate database credentials, measure TCP roundtrip latency, and verify permissions for PostgreSQL, MySQL, MariaDB, SQLite, MSSQL, and Oracle.",
+    color: "from-blue-500 to-indigo-600",
   },
   {
     icon: Download,
@@ -117,7 +126,8 @@ export default function ApiReferencePage() {
             <h2 className="text-2xl font-bold mb-3 text-white">Developer Portal</h2>
             <p className="text-sm text-gray-300 leading-relaxed mb-4">
               Manage your organization&apos;s API keys in the Developer Portal (<code>/developers</code>).
-              Administrators can issue keys with granular database access scopes, custom rate limits, and CORS origin whitelisting.
+              Issue keys with granular database access scopes, custom rate limits, and CORS origin whitelisting, test live requests in the built-in <strong className="text-white">API Playground</strong> tab, or embed chat directly with{" "}
+              <Link href="/docs/sdks/chat-pack" className="text-teal-400 hover:underline">@orcha/chat-pack</Link>.
             </p>
           </div>
 

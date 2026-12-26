@@ -3,6 +3,39 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
+function createGlyphTexture(char: "0" | "1", color: string): THREE.CanvasTexture {
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    ctx.clearRect(0, 0, size, size);
+    ctx.font = "700 44px 'JetBrains Mono', 'Fira Code', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = color;
+    ctx.fillText(char, size / 2, size / 2);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+interface BitStreamItem {
+  x: number;
+  y: number;
+  z: number;
+  speed: number;
+  isHead: boolean;
+  sprite: THREE.Sprite;
+  flipCooldown: number;
+}
+
 export function ThreeBackground() {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -10,231 +43,211 @@ export function ThreeBackground() {
     const container = containerRef.current;
     if (!container) return;
 
-    // Dimensions
-    let width = container.clientWidth;
-    let height = container.clientHeight;
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Scene
+    let width = container.clientWidth || window.innerWidth;
+    let height = container.clientHeight || 600;
+
     const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x020617, 0.0022);
 
-    // Camera
-    const camera = new THREE.PerspectiveCamera(60, width / height, 1, 1000);
-    camera.position.z = 350;
+    const camera = new THREE.PerspectiveCamera(60, width / height, 1, 1200);
+    camera.position.z = 360;
 
-    // Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    // Particles configuration
-    const maxParticles = 90;
-    const particleData: Array<{ velocity: THREE.Vector3; numConnections: number }> = [];
+    // Pre-generate crisp glowing textures for 0 and 1 in head (bright) and trail (teal) tones
+    const tex0Trail = createGlyphTexture("0", "#14b8a6");
+    const tex1Trail = createGlyphTexture("1", "#14b8a6");
+    const tex0Head = createGlyphTexture("0", "#99f6e4");
+    const tex1Head = createGlyphTexture("1", "#99f6e4");
 
-    const positions = new Float32Array(maxParticles * 3);
-    const colors = new Float32Array(maxParticles * 3);
+    const trailMats = [
+      new THREE.SpriteMaterial({
+        map: tex0Trail,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+      new THREE.SpriteMaterial({
+        map: tex1Trail,
+        transparent: true,
+        opacity: 0.5,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    ];
 
-    const r = 400; // spread range
-    const rHalf = r / 2;
+    const headMats = [
+      new THREE.SpriteMaterial({
+        map: tex0Head,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+      new THREE.SpriteMaterial({
+        map: tex1Head,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    ];
 
-    for (let i = 0; i < maxParticles; i++) {
-      const x = Math.random() * r - rHalf;
-      const y = Math.random() * r - rHalf;
-      const z = Math.random() * r - rHalf;
+    // Build 3D vertical streams of 1s and 0s across the viewport
+    const columns = 46;
+    const itemsPerColumn = 9;
+    const spreadX = 900;
+    const spreadY = 560;
+    const minZ = -260;
+    const maxZ = 180;
+    const verticalSpacing = 26;
 
-      positions[i * 3] = x;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = z;
+    const bits: BitStreamItem[] = [];
 
-      // Teal colors for particles (20, 184, 166) -> #14b8a6
-      colors[i * 3] = 20 / 255;
-      colors[i * 3 + 1] = 184 / 255;
-      colors[i * 3 + 2] = 166 / 255;
+    for (let c = 0; c < columns; c++) {
+      const colX = (c / (columns - 1) - 0.5) * spreadX + (Math.random() - 0.5) * 18;
+      const colZ = minZ + Math.random() * (maxZ - minZ);
+      const colSpeed = 0.7 + Math.random() * 1.45;
+      const startY = (Math.random() - 0.5) * spreadY * 1.4;
+      const scale = 11 + Math.random() * 5;
 
-      particleData.push({
-        velocity: new THREE.Vector3(
-          (-1 + Math.random() * 2) * 0.25,
-          (-1 + Math.random() * 2) * 0.25,
-          (-1 + Math.random() * 2) * 0.25
-        ),
-        numConnections: 0
-      });
+      for (let r = 0; r < itemsPerColumn; r++) {
+        const isHead = r === 0;
+        const digit = Math.random() > 0.5 ? 1 : 0;
+        const baseMat = isHead ? headMats[digit] : trailMats[digit];
+        const sprite = new THREE.Sprite(baseMat);
+
+        const y = startY + r * verticalSpacing;
+        sprite.position.set(colX, y, colZ);
+        sprite.scale.set(scale, scale, 1);
+
+        // Fade tail glyphs progressively
+        if (!isHead) {
+          const cloned = baseMat.clone();
+          cloned.opacity = Math.max(0.08, 0.52 * (1 - r / itemsPerColumn));
+          sprite.material = cloned;
+        }
+
+        scene.add(sprite);
+        bits.push({
+          x: colX,
+          y,
+          z: colZ,
+          speed: colSpeed,
+          isHead,
+          sprite,
+          flipCooldown: 12 + Math.floor(Math.random() * 40),
+        });
+      }
     }
 
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
-    particleGeometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-    // Dynamic circular particle texture
-    const canvas = document.createElement("canvas");
-    canvas.width = 16;
-    canvas.height = 16;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      const gradient = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
-      gradient.addColorStop(0, "rgba(255,255,255,1)");
-      gradient.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 16, 16);
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-
-    const particleMaterial = new THREE.PointsMaterial({
-      size: 3,
-      vertexColors: true,
-      map: texture,
-      transparent: true,
-      opacity: 0.85,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-
-    const particles = new THREE.Points(particleGeometry, particleMaterial);
-    scene.add(particles);
-
-    // Lines mesh
-    const linePositions = new Float32Array(maxParticles * maxParticles * 3);
-    const lineColors = new Float32Array(maxParticles * maxParticles * 3);
-
-    const lineGeometry = new THREE.BufferGeometry();
-    lineGeometry.setAttribute("position", new THREE.BufferAttribute(linePositions, 3).setUsage(THREE.DynamicDrawUsage));
-    lineGeometry.setAttribute("color", new THREE.BufferAttribute(lineColors, 3));
-
-    const lineMaterial = new THREE.LineBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.25,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-
-    const linesMesh = new THREE.LineSegments(lineGeometry, lineMaterial);
-    scene.add(linesMesh);
-
-    // Mouse positions for hover interaction
+    // Subtle mouse parallax
     let mouseX = 0;
     let mouseY = 0;
     let targetX = 0;
     let targetY = 0;
 
     const handleMouseMove = (event: MouseEvent) => {
-      mouseX = (event.clientX - window.innerWidth / 2) * 0.15;
-      mouseY = (event.clientY - window.innerHeight / 2) * 0.15;
+      mouseX = (event.clientX - window.innerWidth / 2) * 0.08;
+      mouseY = (event.clientY - window.innerHeight / 2) * 0.06;
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-    // Resize handler
     const handleResize = () => {
       if (!container) return;
-      width = container.clientWidth;
-      height = container.clientHeight;
+      width = container.clientWidth || window.innerWidth;
+      height = container.clientHeight || 600;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      if (prefersReducedMotion) {
+        renderer.render(scene, camera);
+      }
     };
 
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
     window.addEventListener("resize", handleResize);
 
-    // Animation Loop
-    let animationFrameId: number;
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
+    // Initial frame
+    renderer.render(scene, camera);
 
-      // Interpolate mouse movements for smoothness
-      targetX += (mouseX - targetX) * 0.05;
-      targetY += (mouseY - targetY) * 0.05;
+    let animationFrameId = 0;
+    const topBound = spreadY * 0.85;
+    const bottomBound = -spreadY * 0.85;
 
-      camera.position.x += (targetX - camera.position.x) * 0.05;
-      camera.position.y += (-targetY - camera.position.y) * 0.05;
-      camera.lookAt(scene.position);
+    if (!prefersReducedMotion) {
+      const animate = () => {
+        animationFrameId = requestAnimationFrame(animate);
 
-      // Rotate scene slowly
-      particles.rotation.y += 0.0008;
-      linesMesh.rotation.y += 0.0008;
+        targetX += (mouseX - targetX) * 0.04;
+        targetY += (mouseY - targetY) * 0.04;
+        camera.position.x += (targetX - camera.position.x) * 0.05;
+        camera.position.y += (-targetY - camera.position.y) * 0.05;
+        camera.lookAt(scene.position);
 
-      const coords = particleGeometry.attributes.position.array as Float32Array;
+        for (let i = 0; i < bits.length; i++) {
+          const item = bits[i];
+          item.y -= item.speed;
 
-      for (let i = 0; i < maxParticles; i++) {
-        // Move particle
-        coords[i * 3] += particleData[i].velocity.x;
-        coords[i * 3 + 1] += particleData[i].velocity.y;
-        coords[i * 3 + 2] += particleData[i].velocity.z;
+          if (item.y < bottomBound) {
+            item.y = topBound;
+          }
 
-        // Boundary checks
-        if (Math.abs(coords[i * 3]) > rHalf) particleData[i].velocity.x *= -1;
-        if (Math.abs(coords[i * 3 + 1]) > rHalf) particleData[i].velocity.y *= -1;
-        if (Math.abs(coords[i * 3 + 2]) > rHalf) particleData[i].velocity.z *= -1;
-      }
+          item.sprite.position.y = item.y;
 
-      // Update lines based on distance
-      let vertexIndex = 0;
-      let colorIndex = 0;
-      let numConnected = 0;
-
-      for (let i = 0; i < maxParticles; i++) {
-        const x1 = coords[i * 3];
-        const y1 = coords[i * 3 + 1];
-        const z1 = coords[i * 3 + 2];
-
-        for (let j = i + 1; j < maxParticles; j++) {
-          const x2 = coords[j * 3];
-          const y2 = coords[j * 3 + 1];
-          const z2 = coords[j * 3 + 2];
-
-          const dist = Math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2 + (z1 - z2) ** 2);
-
-          // Connect if within limit
-          if (dist < 80) {
-            const alpha = 1.0 - dist / 80;
-
-            // Define points
-            linePositions[vertexIndex++] = x1;
-            linePositions[vertexIndex++] = y1;
-            linePositions[vertexIndex++] = z1;
-
-            linePositions[vertexIndex++] = x2;
-            linePositions[vertexIndex++] = y2;
-            linePositions[vertexIndex++] = z2;
-
-            // Colors (Teal gradient to transparent)
-            lineColors[colorIndex++] = 20 / 255;
-            lineColors[colorIndex++] = 184 / 255 * alpha;
-            lineColors[colorIndex++] = 166 / 255 * alpha;
-
-            lineColors[colorIndex++] = 20 / 255;
-            lineColors[colorIndex++] = 184 / 255 * alpha;
-            lineColors[colorIndex++] = 166 / 255 * alpha;
-
-            numConnected++;
+          // Randomly flip between 0 and 1 for authentic hacking rain feel
+          item.flipCooldown -= 1;
+          if (item.flipCooldown <= 0) {
+            const nextDigit = Math.random() > 0.5 ? 1 : 0;
+            const mat = item.sprite.material as THREE.SpriteMaterial;
+            if (item.isHead) {
+              mat.map = nextDigit === 1 ? tex1Head : tex0Head;
+            } else {
+              mat.map = nextDigit === 1 ? tex1Trail : tex0Trail;
+            }
+            item.flipCooldown = 14 + Math.floor(Math.random() * 50);
           }
         }
-      }
 
-      particleGeometry.attributes.position.needsUpdate = true;
-      lineGeometry.attributes.position.needsUpdate = true;
-      lineGeometry.attributes.color.needsUpdate = true;
+        renderer.render(scene, camera);
+      };
 
-      lineGeometry.setDrawRange(0, numConnected * 2);
+      animate();
+    }
 
-      renderer.render(scene, camera);
-    };
-
-    animate();
-
-    // Clean up
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      resizeObserver.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("resize", handleResize);
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
+
+      bits.forEach((b) => {
+        if (!b.isHead) {
+          (b.sprite.material as THREE.SpriteMaterial).dispose();
+        }
+      });
+      trailMats.forEach((m) => m.dispose());
+      headMats.forEach((m) => m.dispose());
+      tex0Trail.dispose();
+      tex1Trail.dispose();
+      tex0Head.dispose();
+      tex1Head.dispose();
       renderer.dispose();
-      particleGeometry.dispose();
-      particleMaterial.dispose();
-      lineGeometry.dispose();
-      lineMaterial.dispose();
     };
   }, []);
 
@@ -242,6 +255,7 @@ export function ThreeBackground() {
     <div
       ref={containerRef}
       className="absolute inset-0 z-0 overflow-hidden pointer-events-none"
+      aria-hidden="true"
     />
   );
 }

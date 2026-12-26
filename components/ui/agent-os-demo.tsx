@@ -497,7 +497,7 @@ export function AgentOsDemo() {
             }`}
           >
             <Monitor className="h-4 w-4" />
-            <span>Command Center</span>
+            <span>T2D</span>
           </button>
           <button
             onClick={() => setActiveTab("databook")}
@@ -641,7 +641,7 @@ export function AgentOsDemo() {
                     {[
                       { name: "Chat", icon: MessageSquare, id: "chat" },
                       { name: "Configure", icon: Terminal, id: "configure" },
-                      { name: "Command Center", icon: Grid, id: "command-center" },
+                      { name: "T2D", icon: Grid, id: "command-center" },
                       { name: "Databook", icon: FileSpreadsheet, id: "databook", badge: "New", badgeColor: "bg-blue-100 text-blue-700", betaBadge: "Beta" }
                     ].map((item) => {
                       const isSelected = (item.id === "chat" && activeTab === "chat") || 
@@ -680,8 +680,6 @@ export function AgentOsDemo() {
                   <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase px-3 block mb-2 font-mono">Tools</span>
                   <nav className="space-y-1">
                     {[
-                      { name: "Market Place", icon: Compass },
-                      { name: "Custom Tools", icon: Code2 },
                       { name: "Developers", icon: HelpCircle }
                     ].map((item) => (
                       <button
@@ -1036,7 +1034,7 @@ export function AgentOsDemo() {
                       </div>
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Command Center</h1>
+                          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">T2D</h1>
                           <span className="px-2 py-0.5 text-[9px] font-bold bg-purple-50 text-purple-600 border border-purple-100 rounded-full font-mono uppercase">
                             v1.0 alpha
                           </span>

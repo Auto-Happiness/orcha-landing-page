@@ -87,6 +87,25 @@ export default function SemanticModelerPage() {
 }`} />
           </div>
 
+          {/* M-Schema & Sample Values */}
+          <div id="m-schema" className="mb-14 scroll-mt-28">
+            <h2 className="text-2xl font-bold mb-3 text-white">M-Schema &amp; Safe Sample Values</h2>
+            <p className="text-sm text-gray-300 leading-relaxed mb-4">
+              To keep Text-to-SQL accurate and prevent hallucinated filter values, Orcha compiles your semantic models into a compact{" "}
+              <strong className="text-white">M-Schema</strong> representation enriched with up to 8 safe distinct sample values per low-cardinality column (automatically skipping PII, IDs, timestamps, and free-text fields).
+            </p>
+            <CodeBlock code={`### # Table: products
+[
+  - (id:integer, Primary Key)
+  - (category:text), Examples: ['Rifle', 'Pistol', 'Optics', 'Gear']
+  - (status:text), Examples: ['active', 'low_stock', 'discontinued']
+  - (price:numeric), Unit retail price in USD
+]`} lang="markdown" />
+            <p className="text-xs text-gray-400 mt-2">
+              Re-scanning a live database automatically refreshes sample values while preserving your existing descriptions, aliases, and relationships.
+            </p>
+          </div>
+
           {/* Visual Schema Editor */}
           <div id="visual-editor" className="mb-14 scroll-mt-28">
             <h2 className="text-2xl font-bold mb-3 text-white">Visual React Flow Modeler</h2>

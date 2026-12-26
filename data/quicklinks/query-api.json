@@ -1,0 +1,8 @@
+[
+  { "title": "Overview", "href": "#overview" },
+  { "title": "Request Body", "href": "#request" },
+  { "title": "Examples", "href": "#examples" },
+  { "title": "Response Format", "href": "#response" },
+  { "title": "SQL-Only Mode", "href": "#sql-only" },
+  { "title": "Status Codes", "href": "#errors" }
+]

@@ -1,0 +1,6 @@
+[
+  { "title": "Overview", "href": "#overview" },
+  { "title": "Generate Dashboard", "href": "#generate" },
+  { "title": "Zero-LLM Refresh", "href": "#refresh" },
+  { "title": "Response Schema", "href": "#response" }
+]

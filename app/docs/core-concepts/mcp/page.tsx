@@ -50,6 +50,12 @@ export default function MCPPage() {
             </p>
           </div>
 
+          <div className="mb-8 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200">
+            <strong>Removed in GenBI:</strong> MCP, Custom Tools, and the Marketplace have been removed to focus Orcha Agent OS on pure, high-accuracy Text-to-SQL. Integrate programmatically using{" "}
+            <a href="/docs/api-reference/query" className="underline font-semibold text-white">POST /api/v1/query</a> or the{" "}
+            <a href="/docs/sdks/chat-pack" className="underline font-semibold text-white">@orcha/chat-pack SDK</a>.
+          </div>
+
           <div id="architecture" className="mb-14 scroll-mt-28">
             <h2 className="text-2xl font-bold mb-3 text-white">MCP Native Architecture</h2>
             <p className="text-sm text-gray-300 leading-relaxed mb-4">

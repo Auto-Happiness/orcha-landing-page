@@ -50,6 +50,12 @@ export default function McpApiPage() {
             </p>
           </div>
 
+          <div className="mb-8 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200">
+            <strong>Removed in GenBI:</strong> The <code>/api/mcp</code> endpoint has been removed. Use{" "}
+            <a href="/docs/api-reference/query" className="underline font-semibold text-white">POST /api/v1/query</a> for JSON Text-to-SQL or{" "}
+            <a href="/docs/api-reference/t2d" className="underline font-semibold text-white">POST /api/t2d/generate</a> for single-prompt dashboards.
+          </div>
+
           <div id="spec" className="mb-14 scroll-mt-28">
             <h2 className="text-2xl font-bold mb-3 text-white">JSON-RPC 2.0 Specification</h2>
             <p className="text-sm text-gray-300 leading-relaxed mb-4">

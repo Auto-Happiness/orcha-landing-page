@@ -2,10 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { SiGmail, SiGooglesheets, SiGoogledrive, SiGooglecalendar } from "react-icons/si";
 import postgresIcon from "@/assets/postgres.png";
 import mssqlIcon from "@/assets/mssql.png";
-import { PricingDrawer } from "@/components/ui/pricing-drawer";
 import { ThreeBackground } from "@/components/ui/three-background";
 import { AgentOsDemo } from "@/components/ui/agent-os-demo";
 import { SemanticFlow } from "@/components/ui/semantic-flow";
@@ -150,22 +148,6 @@ export default function OrchaAgentOSPage() {
   const heroRef = useReveal();
   const chatDemoRef = useReveal();
 
-  const mcpTools = [
-    { name: "Gmail", icon: <SiGmail size={48} color="#EA4335" /> },
-    { name: "Google Sheets", icon: <SiGooglesheets size={48} color="#34A853" /> },
-    { name: "Google Drive", icon: <SiGoogledrive size={48} color="#4285F4" /> },
-    { name: "Google Calendar", icon: <SiGooglecalendar size={48} color="#4285F4" /> },
-    {
-      name: "And Many More", icon: (
-        <div className="w-12 h-12 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-400 animate-pulse">
-          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" className="w-8 h-8">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-          </svg>
-        </div>
-      )
-    },
-  ];
-
   return (
     <>
       <title>Orcha Agent OS | The Ultimate Lightweight Gen BI</title>
@@ -188,10 +170,6 @@ export default function OrchaAgentOSPage() {
           <div className="absolute bottom-20 right-10 w-80 h-80 bg-teal-400/10 rounded-full blur-[100px] animate-float pointer-events-none z-10" style={{ animationDelay: "2s" }} />
 
           <div ref={heroRef} className="reveal relative max-w-5xl mx-auto z-20">
-            <div className="inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-medium">
-              <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
-              The Semantic Operating System
-            </div>
             <h2 className="text-5xl md:text-8xl font-black mb-8 leading-[1.1] tracking-tight">
               The Ultimate <br />
               <span className="text-teal-400">Lightweight Genbi</span>
@@ -202,7 +180,6 @@ export default function OrchaAgentOSPage() {
               Unlock governed, business-aware intelligence across your entire enterprise <strong>with no hallucinations</strong> and without guessing SQL queries.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <PricingDrawer />
               <a
                 href="https://github.com/Auto-Happiness/orcha-agent-os"
                 target="_blank"
@@ -254,35 +231,6 @@ export default function OrchaAgentOSPage() {
 
             <div className="relative">
               <SemanticFlow />
-            </div>
-          </div>
-        </section>
-
-        {/* ── MCP Tool Ecosystem ── */}
-        <section className="py-24 px-6 bg-slate-900/50 overflow-hidden">
-          <div className="max-w-7xl mx-auto animate-fade-slide-up">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl font-bold mb-4">Unified MCP Tool Ecosystem</h2>
-              <p className="text-slate-400 max-w-2xl mx-auto">
-                Empower your AI agents with a standardized interface to the world&apos;s most powerful productivity tools.
-              </p>
-            </div>
-
-            <div className="relative">
-              {/* Gradient Overlays for smooth edges */}
-              <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-slate-950/80 to-transparent z-10 pointer-events-none" />
-              <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-slate-950/80 to-transparent z-10 pointer-events-none" />
-              
-              <div className="flex overflow-hidden">
-                <div className="animate-marquee flex gap-8 py-4">
-                  {[...mcpTools, ...mcpTools, ...mcpTools].map((tool, i) => (
-                    <div key={i} className="glass-card px-12 py-8 rounded-2xl flex items-center gap-6 shrink-0 min-w-[300px]">
-                      <div className="shrink-0">{tool.icon}</div>
-                      <h3 className="font-bold text-slate-200 text-xl whitespace-nowrap">{tool.name}</h3>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -358,7 +306,6 @@ export default function OrchaAgentOSPage() {
               Ready to bridge the gap between your data warehouse and the future of agentic AI?
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <PricingDrawer />
               <a
                 href="https://github.com/Auto-Happiness/orcha-agent-os"
                 target="_blank"

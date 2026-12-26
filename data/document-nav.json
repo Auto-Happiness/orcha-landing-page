@@ -19,11 +19,10 @@
   {
     "title": "Core Concepts & Features",
     "children": [
-      { "title": "Semantic Modeler & MDL", "href": "/docs/core-concepts/semantic-modeler" },
+      { "title": "Semantic Modeler, MDL & M-Schema", "href": "/docs/core-concepts/semantic-modeler" },
       { "title": "Federated Multi-DB Queries", "href": "/docs/core-concepts/federated-queries" },
-      { "title": "Command Center & Dashboards", "href": "/docs/core-concepts/command-center" },
+      { "title": "T2D (Text 2 Dashboard)", "href": "/docs/core-concepts/t2d" },
       { "title": "Databook & Query Catalog", "href": "/docs/core-concepts/databook" },
-      { "title": "Model Context Protocol (MCP)", "href": "/docs/core-concepts/mcp" },
       { "title": "Google Workspace & Integrations", "href": "/docs/core-concepts/integrations" },
       { "title": "Observability & Grafana", "href": "/docs/core-concepts/monitoring" }
     ]
@@ -31,6 +30,7 @@
   {
     "title": "SDKs & Client Libraries",
     "children": [
+      { "title": "@orcha/chat-pack (JS / TS)", "href": "/docs/sdks/chat-pack" },
       { "title": "Go SDK", "href": "/docs/sdks/go" },
       { "title": "Python SDK", "href": "/docs/sdks/python" }
     ]
@@ -40,8 +40,9 @@
     "href": "/docs/api-reference",
     "children": [
       { "title": "Overview & Authentication", "href": "/docs/api-reference" },
-      { "title": "Chat & Query API (/api/chat)", "href": "/docs/api-reference/chat" },
-      { "title": "MCP Protocol (/api/mcp)", "href": "/docs/api-reference/mcp" },
+      { "title": "Text-to-SQL API (/api/v1/query)", "href": "/docs/api-reference/query" },
+      { "title": "T2D Generate API (/api/t2d/generate)", "href": "/docs/api-reference/t2d" },
+      { "title": "Chat Stream API (/api/chat)", "href": "/docs/api-reference/chat" },
       { "title": "Connection Tester (/api/test-connection)", "href": "/docs/api-reference/test-connection" },
       { "title": "Export API (/api/export)", "href": "/docs/api-reference/export" },
       { "title": "Prometheus Metrics (/api/metrics)", "href": "/docs/api-reference/metrics" }

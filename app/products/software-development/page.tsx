@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import testingIcon from "@/assets/testing.png";
+import React from "react";
+import Link from "next/link";
+import { Button, Col, Row, Space } from "antd";
+import {
+  ClockCircleOutlined,
+  CodeOutlined,
+  LayoutOutlined,
+  PlayCircleOutlined,
+} from "@ant-design/icons";
 import golangIcon from "@/assets/golang.png";
 import pythonIcon from "@/assets/python.png";
 import jsIcon from "@/assets/js.png";
@@ -20,317 +27,332 @@ import scyllaIcon from "@/assets/scylla.png";
 import kafkaIcon from "@/assets/kafka.svg";
 import rabbitmqIcon from "@/assets/rabbitmq.png";
 
-/* ─── Inline styles / keyframes injected once ───────────────────────── */
-const GlobalStyles = () => (
-  <style>{`
-    @keyframes gradientShift {
-      0%   { background-position: 0% 50%; }
-      50%  { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes floatY {
-      0%, 100% { transform: translateY(0px); }
-      50%       { transform: translateY(-8px); }
-    }
-    @keyframes pulse-ring {
-      0%   { box-shadow: 0 0 0 0 rgba(168,85,247,0.4); }
-      70%  { box-shadow: 0 0 0 18px rgba(168,85,247,0); }
-      100% { box-shadow: 0 0 0 0 rgba(168,85,247,0); }
-    }
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(40px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fadeSlideLeft {
-      from { opacity: 0; transform: translateX(-30px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes scaleIn {
-      from { opacity: 0; transform: scale(0.85); }
-      to   { opacity: 1; transform: scale(1); }
-    }
-    @keyframes connectorGrow {
-      from { width: 0; }
-      to   { width: 100%; }
-    }
+const TOOLS = [
+  { name: "Golang", icon: golangIcon },
+  { name: "Python", icon: pythonIcon },
+  { name: "JavaScript", icon: jsIcon },
+  { name: "TypeScript", icon: tsIcon },
+  { name: "React", icon: reactIcon },
+  { name: "Next.js", icon: nextjsIcon },
+  { name: "MSSQL", icon: mssqlIcon },
+  { name: "PostgreSQL", icon: postgresIcon },
+  { name: "AWS", icon: awsIcon },
+  { name: "Azure", icon: azureIcon },
+  { name: "MongoDB", icon: mongoIcon },
+  { name: "Redis", icon: redisIcon },
+  { name: "Docker", icon: dockerIcon },
+  { name: "Kubernetes", icon: k8sIcon },
+  { name: "ScyllaDB", icon: scyllaIcon },
+  { name: "Kafka", icon: kafkaIcon },
+  { name: "RabbitMQ", icon: rabbitmqIcon },
+];
 
-    .animate-gradient-bg {
-      background: linear-gradient(270deg, #1a0533, #0f172a, #1e1b4b, #0f172a, #1a0533);
-      background-size: 400% 400%;
-      animation: gradientShift 12s ease infinite;
-    }
-    .animate-float {
-      animation: floatY 4s ease-in-out infinite;
-    }
-    .animate-pulse-ring {
-      animation: pulse-ring 2.5s ease-out infinite;
-    }
+const STEPS = [
+  {
+    step: "01",
+    title: "Plan & Discover",
+    desc: "We begin with deep research to fully understand your goals, architecture, and constraints.",
+    icon: <ClockCircleOutlined style={{ color: "#9333EA", fontSize: 22 }} />,
+  },
+  {
+    step: "02",
+    title: "Design & Architect",
+    desc: "We craft a solid blueprint for your solution with a focus on scalability, resilience, and UX.",
+    icon: <LayoutOutlined style={{ color: "#9333EA", fontSize: 22 }} />,
+  },
+  {
+    step: "03",
+    title: "Develop & Integrate",
+    desc: "We build robust, high-performance applications with seamless enterprise integrations.",
+    icon: <CodeOutlined style={{ color: "#9333EA", fontSize: 22 }} />,
+  },
+  {
+    step: "04",
+    title: "Test & Launch",
+    desc: "We rigorously test and deploy your solution for optimal reliability and performance.",
+    icon: <PlayCircleOutlined style={{ color: "#9333EA", fontSize: 22 }} />,
+  },
+];
 
-    /* Scroll-reveal defaults */
-    .reveal         { opacity: 0; }
-    .reveal.visible { animation: fadeSlideUp   0.65s cubic-bezier(.22,1,.36,1) forwards; }
-
-    .reveal-left        { opacity: 0; }
-    .reveal-left.visible { animation: fadeSlideLeft 0.65s cubic-bezier(.22,1,.36,1) forwards; }
-
-    .reveal-scale        { opacity: 0; }
-    .reveal-scale.visible { animation: scaleIn 0.55s cubic-bezier(.22,1,.36,1) forwards; }
-
-    /* Stagger delays for child cards */
-    .stagger-1 { animation-delay: 0s !important; }
-    .stagger-2 { animation-delay: 0.12s !important; }
-    .stagger-3 { animation-delay: 0.24s !important; }
-    .stagger-4 { animation-delay: 0.36s !important; }
-
-    /* Tool icon hover */
-    .tool-icon {
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-    }
-    .tool-icon:hover {
-      transform: translateY(-6px) scale(1.12);
-      box-shadow: 0 12px 32px rgba(168,85,247,0.35);
-      border-color: rgba(168,85,247,0.6);
-    }
-
-    /* Process step card hover */
-    .step-card {
-      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-    }
-    .step-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 16px 40px rgba(168,85,247,0.2);
-      border-color: rgba(168,85,247,0.4);
-    }
-
-    /* Connector line between steps */
-    .connector-line {
-      height: 2px;
-      background: linear-gradient(to right, #7c3aed, #a78bfa, #7c3aed);
-      background-size: 200%;
-      animation: gradientShift 3s linear infinite;
-      border-radius: 999px;
-    }
-  `}</style>
-);
-
-/* ─── Intersection-observer hook ─────────────────────────────────────── */
-function useReveal() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { el.classList.add("visible"); observer.disconnect(); } },
-      { threshold: 0.15 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return ref;
-}
-
-/* ─── SVG Icons ─────────────────────────────────────────────────────── */
-const PlanDiscoverIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round"
-    className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-purple-900/40 p-3 text-purple-400"
-    viewBox="0 0 24 24">
-    <circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
-  </svg>
-);
-const DesignArchitectIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round"
-    className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-blue-900/40 p-3 text-blue-400"
-    viewBox="0 0 24 24">
-    <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M9 21V9" />
-  </svg>
-);
-const DevelopIntegrateIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round"
-    className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-900/40 p-3 text-emerald-400"
-    viewBox="0 0 24 24">
-    <path d="M16 18l6-6-6-6" /><path d="M8 6l-6 6 6 6" />
-  </svg>
-);
-const TestLaunchIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round"
-    className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-orange-900/40 p-3 text-orange-400"
-    viewBox="0 0 24 24">
-    <path d="M5 3l14 9-14 9V3z" />
-  </svg>
-);
-
-/* ─── Page ───────────────────────────────────────────────────────────── */
 export default function SoftwareDevelopmentPage() {
-  const tools = [
-    { name: "Golang", icon: golangIcon },
-    { name: "Python", icon: pythonIcon },
-    { name: "JavaScript", icon: jsIcon },
-    { name: "TypeScript", icon: tsIcon },
-    { name: "React", icon: reactIcon },
-    { name: "Next JS", icon: nextjsIcon },
-    { name: "MSSQL", icon: mssqlIcon },
-    { name: "Postgres", icon: postgresIcon },
-    { name: "AWS", icon: awsIcon },
-    { name: "Azure", icon: azureIcon },
-    { name: "Mongo", icon: mongoIcon },
-    { name: "Redis", icon: redisIcon },
-    { name: "Docker", icon: dockerIcon },
-    { name: "Kubernetes", icon: k8sIcon },
-    { name: "Scylla", icon: scyllaIcon },
-    { name: "Kafka", icon: kafkaIcon },
-    { name: "RabbitMQ", icon: rabbitmqIcon },
-  ];
-
-  const steps = [
-    { title: "Plan & Discover", desc: "We begin with deep research to fully understand your goals and challenges.", icon: <PlanDiscoverIcon />, stagger: "stagger-1" },
-    { title: "Design & Architect", desc: "We craft a solid blueprint for your solution with a focus on scalability and UX.", icon: <DesignArchitectIcon />, stagger: "stagger-2" },
-    { title: "Develop & Integrate", desc: "We build robust, high-performance applications with seamless integrations.", icon: <DevelopIntegrateIcon />, stagger: "stagger-3" },
-    { title: "Test & Launch", desc: "We rigorously test and deploy your solution for optimal performance.", icon: <TestLaunchIcon />, stagger: "stagger-4" },
-  ];
-
-  // Individual reveal refs for each section
-  const heroRef = useReveal();
-  const processRef = useReveal();
-  const toolchainRef = useReveal();
-  const ctaRef = useReveal();
-
   return (
-    <div className="bg-gray-950 text-white overflow-hidden">
-      <GlobalStyles />
-
-      {/* ── Hero ── */}
-      <section className="relative py-32 px-6 text-center animate-gradient-bg overflow-hidden">
-        {/* Floating orbs */}
-        <div className="absolute top-10 left-10 w-72 h-72 bg-purple-700/20 rounded-full blur-3xl animate-float pointer-events-none" />
-        <div className="absolute bottom-10 right-10 w-64 h-64 bg-blue-700/20 rounded-full blur-3xl animate-float pointer-events-none" style={{ animationDelay: "2s" }} />
-        {/* Coding orca, drifting at the edge of the hero */}
-        <img
-          src="/assets/art/dev-card.webp"
-          alt=""
-          aria-hidden="true"
-          className="hidden min-[1700px]:block absolute -right-12 top-1/2 -translate-y-1/2 w-[420px] rounded-2xl border border-purple-500/20 opacity-60 rotate-3 pointer-events-none animate-float"
+    <main style={{ backgroundColor: "#05020A", color: "#F5F3FF", overflowX: "hidden" }}>
+      {/* Hero */}
+      <section
+        style={{
+          position: "relative",
+          padding: "108px 24px 88px",
+          textAlign: "center",
+          background: "linear-gradient(180deg, #000000 0%, #05020A 55%, #07030F 100%)",
+          borderBottom: "1px solid rgba(46, 31, 77, 0.35)",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: "-120px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: 680,
+            height: 360,
+            borderRadius: "50%",
+            background: "radial-gradient(ellipse, rgba(124, 58, 237, 0.16) 0%, transparent 70%)",
+            pointerEvents: "none",
+          }}
         />
-
-        <div ref={heroRef} className="reveal relative max-w-4xl mx-auto">
-          <span className="inline-block mb-4 px-4 py-1 rounded-full text-xs font-semibold tracking-widest uppercase bg-purple-500/10 text-purple-300 border border-purple-500/20">
-            Software Development
-          </span>
-          <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-white via-purple-200 to-blue-200 bg-clip-text text-transparent">
-              Custom Software{" "}
-            </span>
-            <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-              Development
-            </span>
-          </h1>
-          <p className="text-lg text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-            We design and build modern, scalable, and secure applications tailored to your business goals.
-            From concept to deployment, we deliver solutions that perform, engage, and grow with your needs.
-          </p>
-          <a
-            href="/contacts"
-            className="inline-block animate-pulse-ring px-8 py-3 bg-gradient-to-r from-purple-500 to-purple-700 rounded-lg shadow-lg font-semibold hover:opacity-90 hover:scale-105 transition-transform duration-200"
+        <div style={{ position: "relative", zIndex: 1, maxWidth: 860, margin: "0 auto" }}>
+          <h1
+            style={{
+              margin: "0 0 20px",
+              fontSize: "clamp(2.25rem, 4.8vw, 3.5rem)",
+              fontWeight: 700,
+              lineHeight: 1.15,
+              letterSpacing: "-0.025em",
+              color: "#FFFFFF",
+            }}
           >
-            Start Your Project →
-          </a>
+            Custom Software Development
+          </h1>
+          <p
+            style={{
+              margin: "0 auto 32px",
+              maxWidth: 660,
+              fontSize: 16,
+              lineHeight: 1.65,
+              color: "#A199B8",
+            }}
+          >
+            We design and build modern, scalable, and secure applications tailored to your business
+            goals. From concept to deployment, we deliver solutions that perform, engage, and grow
+            with your needs.
+          </p>
+          <Space size={12} wrap style={{ justifyContent: "center" }}>
+            <Link href="/contacts">
+              <Button
+                type="primary"
+                size="large"
+                style={{
+                  backgroundColor: "#7C3AED",
+                  borderColor: "#7C3AED",
+                  boxShadow: "0 6px 28px rgba(124, 58, 237, 0.35)",
+                }}
+              >
+                Start Your Project →
+              </Button>
+            </Link>
+            <Link href="/products/solutions">
+              <Button
+                size="large"
+                style={{
+                  backgroundColor: "#0F0A1A",
+                  borderColor: "#3B2D5C",
+                  color: "#FFFFFF",
+                }}
+              >
+                Explore Solutions
+              </Button>
+            </Link>
+          </Space>
         </div>
       </section>
 
-      {/* ── How We Work ── */}
-      <section className="py-24 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div ref={processRef} className="reveal text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">How We Work</h2>
-            <p className="text-gray-400 max-w-xl mx-auto">A proven process that turns your vision into reality — on time and on budget.</p>
-          </div>
-
-          {/* Steps grid with connector lines on desktop */}
-          <div className="relative grid md:grid-cols-4 gap-6">
-            {/* Connector line (desktop only) */}
-            <div className="hidden md:block absolute top-[70px] left-[12.5%] right-[12.5%] z-0">
-              <div className="connector-line" />
-            </div>
-
-            {steps.map((step, i) => {
-              // eslint-disable-next-line react-hooks/rules-of-hooks
-              const ref = useReveal();
-              return (
-                <div
-                  ref={ref}
-                  key={step.title}
-                  className={`reveal-scale step-card relative z-10 bg-gray-900 rounded-2xl p-6 text-center border border-gray-800 ${step.stagger}`}
-                  style={{ animationDelay: `${i * 0.12}s` }}
-                >
-                  <div className="relative inline-block">
-                    {step.icon}
-                    <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center shadow-lg">
-                      {i + 1}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-semibold mb-2">{step.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{step.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── ToolChain ── */}
-      <section className="py-24 px-6 bg-gray-900/40">
-        <div className="max-w-6xl mx-auto text-center">
-          <div ref={toolchainRef} className="reveal mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">ToolChain</h2>
-            <p className="text-gray-400 max-w-lg mx-auto">
-              We handpick the most powerful and battle-tested tools to accelerate your success.
+      {/* How We Work */}
+      <section style={{ backgroundColor: "#0C0817", padding: "88px 24px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 48 }}>
+            <p
+              style={{
+                margin: "0 0 12px",
+                fontSize: 11.5,
+                fontWeight: 500,
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                color: "#6E6585",
+              }}
+            >
+              DELIVERY PROCESS
+            </p>
+            <h2
+              style={{
+                margin: "0 0 12px",
+                fontSize: "clamp(1.75rem, 3.2vw, 2.5rem)",
+                fontWeight: 700,
+                color: "#FFFFFF",
+              }}
+            >
+              How We Work
+            </h2>
+            <p style={{ margin: "0 auto", maxWidth: 540, fontSize: 15, color: "#A199B8" }}>
+              A proven process that turns your vision into production software — on time and on
+              budget.
             </p>
           </div>
 
-          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-9 gap-4 justify-items-center">
-            {tools.map(({ name, icon }, i) => {
-              // eslint-disable-next-line react-hooks/rules-of-hooks
-              const ref = useReveal();
-              return (
+          <Row gutter={[24, 24]}>
+            {STEPS.map((step) => (
+              <Col key={step.title} xs={24} sm={12} md={6}>
                 <div
-                  ref={ref}
-                  key={name}
-                  title={name}
-                  className="reveal-scale tool-icon rounded-2xl bg-gray-900 border border-gray-800 w-16 h-16 flex items-center justify-center cursor-default shadow-md"
-                  style={{ animationDelay: `${i * 0.04}s` }}
+                  className="transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7C3AED]"
+                  style={{
+                    height: "100%",
+                    background: "#0E0918",
+                    border: "1px solid #2E1F4D",
+                    borderRadius: 10,
+                    padding: 24,
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
                 >
-                  <img src={icon.src} alt={name} className="w-9 h-9 object-contain" />
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      marginBottom: 18,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: 44,
+                        height: 44,
+                        borderRadius: 8,
+                        background: "rgba(147, 51, 234, 0.12)",
+                        border: "1px solid rgba(147, 51, 234, 0.25)",
+                      }}
+                    >
+                      {step.icon}
+                    </div>
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color: "#6E6585",
+                        letterSpacing: "0.06em",
+                      }}
+                    >
+                      {step.step}
+                    </span>
+                  </div>
+                  <h3 style={{ margin: "0 0 8px", fontSize: 17, fontWeight: 700, color: "#F5F3FF" }}>
+                    {step.title}
+                  </h3>
+                  <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: "#A199B8" }}>
+                    {step.desc}
+                  </p>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Tool name labels row (visible on hover via parent title) */}
-          <p className="mt-6 text-xs text-gray-600">Hover an icon to see the technology name</p>
+              </Col>
+            ))}
+          </Row>
         </div>
       </section>
 
-      {/* ── Final CTA ── */}
-      <section className="relative py-24 px-6 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-purple-900/60 via-purple-800/60 to-blue-900/60 pointer-events-none" />
-        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-purple-700/20 rounded-full blur-3xl pointer-events-none animate-float" />
-
-        <div ref={ctaRef} className="reveal relative max-w-2xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Let&apos;s Build Something Exceptional Together</h2>
-          <p className="text-gray-300 mb-8 leading-relaxed">
-            Partner with us to create high-performance, secure, and scalable software solutions.
-          </p>
-          <a
-            href="/contacts"
-            className="inline-block px-10 py-4 bg-white text-purple-700 font-semibold rounded-xl shadow-xl hover:bg-gray-100 hover:scale-105 transition-all duration-200"
+      {/* Toolchain */}
+      <section
+        style={{
+          backgroundColor: "#05020A",
+          padding: "88px 24px",
+          borderTop: "1px solid rgba(46, 31, 77, 0.35)",
+          borderBottom: "1px solid rgba(46, 31, 77, 0.35)",
+        }}
+      >
+        <div style={{ maxWidth: 1120, margin: "0 auto", textAlign: "center" }}>
+          <p
+            style={{
+              margin: "0 0 12px",
+              fontSize: 11.5,
+              fontWeight: 500,
+              textTransform: "uppercase",
+              letterSpacing: "0.1em",
+              color: "#6E6585",
+            }}
           >
-            Start Your Project Today →
-          </a>
+            MODERN STACK
+          </p>
+          <h2
+            style={{
+              margin: "0 0 12px",
+              fontSize: "clamp(1.75rem, 3.2vw, 2.5rem)",
+              fontWeight: 700,
+              color: "#FFFFFF",
+            }}
+          >
+            ToolChain
+          </h2>
+          <p style={{ margin: "0 auto 44px", maxWidth: 520, fontSize: 15, color: "#A199B8" }}>
+            We handpick the most reliable and battle-tested technologies to accelerate your
+            delivery.
+          </p>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(108px, 1fr))",
+              gap: 16,
+            }}
+          >
+            {TOOLS.map(({ name, icon }) => (
+              <div
+                key={name}
+                title={name}
+                className="transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7C3AED]"
+                style={{
+                  background: "#0E0918",
+                  border: "1px solid #2E1F4D",
+                  borderRadius: 10,
+                  padding: "18px 12px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 10,
+                }}
+              >
+                <img
+                  src={icon.src}
+                  alt={name}
+                  style={{ width: 32, height: 32, objectFit: "contain" }}
+                />
+                <span style={{ fontSize: 12, color: "#A199B8", fontWeight: 500 }}>{name}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
-    </div>
+
+      {/* Final CTA */}
+      <section style={{ backgroundColor: "#0C0817", padding: "88px 24px", textAlign: "center" }}>
+        <div style={{ maxWidth: 640, margin: "0 auto" }}>
+          <h2
+            style={{
+              margin: "0 0 14px",
+              fontSize: "clamp(1.75rem, 3.2vw, 2.5rem)",
+              fontWeight: 700,
+              color: "#FFFFFF",
+            }}
+          >
+            Let&apos;s Build Something Exceptional Together
+          </h2>
+          <p style={{ margin: "0 0 28px", fontSize: 15.5, lineHeight: 1.65, color: "#A199B8" }}>
+            Partner with Orcha Solutions Inc. to create high-performance, secure, and scalable
+            software solutions.
+          </p>
+          <Link href="/contacts">
+            <Button
+              type="primary"
+              size="large"
+              style={{
+                backgroundColor: "#7C3AED",
+                borderColor: "#7C3AED",
+                boxShadow: "0 6px 28px rgba(124, 58, 237, 0.35)",
+              }}
+            >
+              Start Your Project Today →
+            </Button>
+          </Link>
+        </div>
+      </section>
+    </main>
   );
 }

@@ -27,6 +27,11 @@ export default function CommandCenterPage() {
             </p>
           </div>
 
+          <div className="mb-8 p-4 rounded-xl bg-purple-500/10 border border-purple-500/30 text-sm text-purple-200">
+            <strong>Replaced by T2D (Text 2 Dashboard):</strong> Command Center has been replaced by single-prompt dashboards with zero-LLM refresh and a built-in What-If Lab.{" "}
+            <a href="/docs/core-concepts/t2d" className="underline font-semibold text-white">View the T2D documentation →</a>
+          </div>
+
           <div id="overview" className="mb-14 scroll-mt-28">
             <h2 className="text-2xl font-bold mb-3 text-white">Overview</h2>
             <p className="text-sm text-gray-300 leading-relaxed mb-4">
