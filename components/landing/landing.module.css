@@ -138,10 +138,20 @@
   padding: 96px 24px 0;
 }
 
+.heroSectionNewYear {
+  padding-top: 290px;
+  min-height: 820px;
+}
+
 @media (max-width: 767px) {
   .heroSection {
     min-height: 660px;
     padding: 72px 20px 0;
+  }
+
+  .heroSectionNewYear {
+    padding-top: 210px;
+    min-height: 700px;
   }
 }
 

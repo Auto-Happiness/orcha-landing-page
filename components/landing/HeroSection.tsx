@@ -1,14 +1,25 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Space } from "antd";
 import { ScrollReveal } from "./ScrollReveal";
 import styles from "./landing.module.css";
 
 export function HeroSection() {
+  const [isNewYearsDay, setIsNewYearsDay] = useState(false);
+
+  useEffect(() => {
+    const now = new Date();
+    setIsNewYearsDay(now.getMonth() === 0 && now.getDate() === 1);
+  }, []);
+
   return (
-    <section className={styles.heroSection}>
+    <section
+      className={`${styles.heroSection} ${
+        isNewYearsDay ? styles.heroSectionNewYear : ""
+      }`}
+    >
       <div className={styles.heroContent}>
         <ScrollReveal direction="up" delay={0}>
           <h1 className={styles.heroHeadline}>
